@@ -94,6 +94,9 @@
                         <a href="/music/">Music</a>
                     </li>
                     <li>
+                        <a href="/mapping/">Mapping</a>
+                    </li>
+                    <li>
                         <a href="/about/">About</a>
                     </li>
                 </ul>

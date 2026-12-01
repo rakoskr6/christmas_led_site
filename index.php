@@ -59,6 +59,9 @@
 							<li>
 								<a href="/options/" class="btn btn-default btn-lg"> <span class="network-name">Options</span></a>
 							</li>
+							<li>
+								<a href="/mapping/" class="btn btn-default btn-lg"> <span class="network-name">Map the LEDs</span></a>
+							</li>
 						</ul>
 						<p id="modemsg"></p>
 					</div>
