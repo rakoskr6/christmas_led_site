@@ -42,28 +42,61 @@
 				</script>	
 			</div>
 
-        <!-- Brightness -->
-
+        <!-- Brightness and music mode -->
+<?php
+    require __DIR__ . '/music_settings.php';
+    $values = music_setting_values();
+?>
 		<div class="row">
-			<h1 style="text-align: center">Brightness</h1>
+			<h1 style="text-align: center">Brightness and Music Mode</h1>
+			<p style="text-align: center">Changes apply straight away.</p>
 		</div>
 
+<?php foreach (MUSIC_SETTINGS as $name => $s):
+        $value = is_numeric($values[$name] ?? null) ? (float)$values[$name] : $s['min'];
+        $value = max($s['min'], min($s['max'], $value)); ?>
 		<div class="row">
 			<div class="slidecontainer">
-				<input type="range" min="0" max="100" value="50" class="slider" id="myRange">
-				<p>Brightness: <span id="demo"></span>%</p>
-				</div>
-
-				<script>
-				var slider = document.getElementById("myRange");
-				var output = document.getElementById("demo");
-				output.innerHTML = slider.value;
-
-				slider.oninput = function() {
-				  output.innerHTML = this.value;
-				}
-				</script>	
+				<p><strong><?php echo htmlspecialchars($s['label']); ?>:</strong>
+				   <span class="setting-value"></span>
+				   <br><small><?php echo htmlspecialchars($s['hint']); ?></small></p>
+				<input type="range" class="slider music-setting"
+				       data-setting="<?php echo htmlspecialchars($name); ?>"
+				       data-unit="<?php echo htmlspecialchars($s['unit']); ?>"
+				       min="<?php echo $s['min']; ?>" max="<?php echo $s['max']; ?>"
+				       step="<?php echo $s['step']; ?>" value="<?php echo $value; ?>">
 			</div>
+		</div>
+<?php endforeach; ?>
+
+		<div class="row" style="text-align: center">
+			<button type="button" class="btn btn-default" id="music-defaults">Back to defaults</button>
+			<br><br>
+		</div>
+
+		<script>
+		function showSetting(slider) {
+		  var v = parseFloat(slider.value), unit = slider.dataset.unit, text;
+		  if (unit === 'percent') text = Math.round(v * 100) + '%';
+		  else if (unit === 's') text = v.toFixed(2) + ' s';
+		  else if (unit === 'x') text = v.toFixed(1) + '\u00d7';
+		  else text = v.toFixed(1);
+		  $(slider).closest('.slidecontainer').find('.setting-value').text(text);
+		}
+		$('.music-setting').each(function() { showSetting(this); })
+		  // Show the number while dragging; save it when the slider is let go
+		  .on('input', function() { showSetting(this); })
+		  .on('change', function() {
+		    var data = {};
+		    data['settings[' + this.dataset.setting + ']'] = this.value;
+		    $.post('setting.php', data).fail(function() { alert("Couldn't save that setting."); });
+		  });
+		$('#music-defaults').on('click', function() {
+		  $.post('setting.php', {defaults: 1})
+		    .done(function() { location.reload(); })
+		    .fail(function() { alert("Couldn't reset the settings."); });
+		});
+		</script>
 
 		<div class="row">
 			<h1 style="text-align: center">Select a Pattern (static mode only)</h1>
