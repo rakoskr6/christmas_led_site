@@ -6,6 +6,69 @@
 
 	<div class="container">
 
+        <!-- Picture or patterns -->
+<?php
+    require_once __DIR__ . '/music_settings.php';
+    require_once __DIR__ . '/images.php';
+    $config = music_setting_values();
+    $showing_picture = !empty($config['load_image']);
+    $current_image = current_image($config);
+?>
+		<div class="row">
+			<h1 style="text-align: center">Picture or Patterns</h1>
+			<p style="text-align: center">Show a picture on the tree, or the colour patterns. Picking a picture shows it straight away.</p>
+		</div>
+
+		<div class="row" style="text-align: center">
+			<div class="btn-group" role="group" id="show-choice">
+				<button type="button" class="btn <?php echo $showing_picture ? 'btn-default' : 'btn-primary'; ?>" data-show="patterns">Patterns</button>
+				<button type="button" class="btn <?php echo $showing_picture ? 'btn-primary' : 'btn-default'; ?>" data-show="picture">Picture</button>
+			</div>
+			<br><br>
+		</div>
+
+		<style>
+		.image-choice { display: block; width: 100%; padding: 4px; margin-bottom: 12px; color: inherit;
+		                background: none; border: 3px solid transparent; border-radius: 6px; }
+		.image-choice img { display: block; width: 100%; aspect-ratio: 1; object-fit: contain; background: #000; }
+		.image-choice span { display: block; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+		.image-choice.chosen { border-color: #df691a; }   /* the theme's btn-primary orange */
+		</style>
+		<div class="row">
+<?php foreach (led_images() as $name): ?>
+			<div class="col-xs-4 col-sm-3 col-md-2">
+				<button type="button" class="image-choice<?php echo $name === $current_image ? ' chosen' : ''; ?>"
+				        data-image="<?php echo htmlspecialchars($name); ?>" title="<?php echo htmlspecialchars($name); ?>">
+					<img src="thumb.php?name=<?php echo rawurlencode($name); ?>" alt="" loading="lazy">
+					<span><?php echo htmlspecialchars(pathinfo($name, PATHINFO_FILENAME)); ?></span>
+				</button>
+			</div>
+<?php endforeach; ?>
+		</div>
+
+		<script>
+		function showChoice(show) {
+		  $('#show-choice button').removeClass('btn-primary').addClass('btn-default')
+		    .filter('[data-show="' + show + '"]').removeClass('btn-default').addClass('btn-primary');
+		}
+		$('#show-choice button').on('click', function() {
+		  var show = this.dataset.show;
+		  $.post('image.php', {show: show})
+		    .done(function() { showChoice(show); })
+		    .fail(function() { alert("Couldn't switch that."); });
+		});
+		$('.image-choice').on('click', function() {
+		  var button = this;
+		  $.post('image.php', {image: button.dataset.image})
+		    .done(function() {
+		      $('.image-choice').removeClass('chosen');
+		      $(button).addClass('chosen');
+		      showChoice('picture');
+		    })
+		    .fail(function() { alert("Couldn't show that picture."); });
+		});
+		</script>
+
         <!-- Volume -->
 
 		<div class="row">
@@ -44,7 +107,7 @@
 
         <!-- Brightness and music mode -->
 <?php
-    require __DIR__ . '/music_settings.php';
+    require_once __DIR__ . '/music_settings.php';
     $values = music_setting_values();
 ?>
 		<div class="row">
